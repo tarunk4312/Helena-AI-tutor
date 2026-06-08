@@ -1,0 +1,1143 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Helena — Your Intelligent AI Mentor</title>
+    <meta name="description" content="Personalized AI-powered education platform. Learn any subject with Helena, your adaptive AI mentor, with smart quizzes and real-time progress tracking.">
+    <link rel="stylesheet" href="css/styles.css?v=20260518-chat-rebuild">
+    <link rel="stylesheet" href="css/landing.css?v=20260518-chat-rebuild">
+    <link rel="stylesheet" href="css/roadmap_advanced.css?v=20260524">
+    <link rel="stylesheet" href="css/roadmap.css?v=20260524-enhanced">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js" defer></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/dompurify/3.0.8/purify.min.js" defer></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js" defer></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js" defer></script>
+    <script src="js/helena.js?v=20260524" defer></script>
+    <style id="helenaQuizWizardStyles">
+        /* premium Helena Quiz Wizard CSS */
+        .wizard-card {
+            background: rgba(15, 23, 42, 0.65) !important;
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            border: 1px solid rgba(255, 255, 255, 0.08) !important;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.4), inset 0 1px 1px rgba(255,255,255,0.05);
+            border-radius: 16px;
+            overflow: hidden;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        .wizard-header-logo {
+            width: 42px;
+            height: 42px;
+            border-radius: 12px;
+            background: linear-gradient(135deg, var(--primary, #6366f1), #a855f7);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 20px;
+            box-shadow: 0 0 15px rgba(99, 102, 241, 0.4);
+            animation: floatLogo 3s ease-in-out infinite;
+        }
+        @keyframes floatLogo {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-4px); }
+        }
+        .wizard-chat-container {
+            height: 420px;
+            overflow-y: auto;
+            padding: 24px;
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+            background: rgba(0, 0, 0, 0.2);
+            scroll-behavior: smooth;
+        }
+        .wizard-chat-container::-webkit-scrollbar {
+            width: 6px;
+        }
+        .wizard-chat-container::-webkit-scrollbar-track {
+            background: rgba(0, 0, 0, 0.1);
+        }
+        .wizard-chat-container::-webkit-scrollbar-thumb {
+            background: rgba(255, 255, 255, 0.15);
+            border-radius: 3px;
+        }
+        .wizard-message {
+            display: flex;
+            gap: 12px;
+            max-width: 85%;
+            animation: fadeInBubble 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        .wizard-message.assistant {
+            align-self: flex-start;
+        }
+        .wizard-message.user {
+            align-self: flex-end;
+            flex-direction: row-reverse;
+            max-width: 75%;
+        }
+        @keyframes fadeInBubble {
+            from { opacity: 0; transform: translateY(12px) scale(0.98); }
+            to { opacity: 1; transform: translateY(0) scale(1); }
+        }
+        .wizard-avatar {
+            width: 34px;
+            height: 34px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 13px;
+            font-weight: bold;
+            flex-shrink: 0;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.2);
+        }
+        .assistant .wizard-avatar {
+            background: linear-gradient(135deg, #6366f1, #a855f7);
+            color: white;
+        }
+        .user .wizard-avatar {
+            background: linear-gradient(135deg, #10b981, #059669);
+            color: white;
+        }
+        .wizard-bubble-wrapper {
+            display: flex;
+            flex-direction: column;
+        }
+        .wizard-bubble {
+            padding: 14px 18px;
+            border-radius: 18px;
+            font-size: 14px;
+            line-height: 1.6;
+            color: #e2e8f0;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+            position: relative;
+        }
+        .assistant .wizard-bubble {
+            background: rgba(30, 41, 59, 0.7);
+            border: 1px solid rgba(255, 255, 255, 0.05);
+            border-top-left-radius: 4px;
+        }
+        .user .wizard-bubble {
+            background: linear-gradient(135deg, rgba(99, 102, 241, 0.15), rgba(168, 85, 247, 0.15));
+            border: 1px solid rgba(99, 102, 241, 0.25);
+            border-top-right-radius: 4px;
+            color: #e2e8f0;
+        }
+        .wizard-options-grid {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-top: 12px;
+        }
+        .wizard-chip {
+            background: rgba(255, 255, 255, 0.03);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            border-radius: 12px;
+            padding: 10px 16px;
+            color: #cbd5e1;
+            font-size: 13px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .wizard-chip:hover {
+            background: rgba(99, 102, 241, 0.12);
+            border-color: rgba(99, 102, 241, 0.35);
+            color: white;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 10px rgba(99, 102, 241, 0.15);
+        }
+        .wizard-chip:active {
+            transform: translateY(0);
+        }
+        .quiz-explanation.incorrect-feedback {
+            border-left: 3px solid #f87171;
+            background: rgba(239, 68, 68, 0.08);
+        }
+        .wizard-chip.selected {
+            background: linear-gradient(135deg, #6366f1, #a855f7) !important;
+            border-color: transparent !important;
+            color: white !important;
+            box-shadow: 0 4px 12px rgba(99, 102, 241, 0.3) !important;
+        }
+        .wizard-text-input:focus {
+            outline: none;
+            border-color: rgba(99, 102, 241, 0.5) !important;
+            box-shadow: 0 0 0 2px rgba(99, 102, 241, 0.15);
+        }
+        .pdf-drag-drop-zone {
+            border: 2px dashed rgba(255,255,255,0.1);
+            border-radius: 12px;
+            padding: 24px;
+            text-align: center;
+            background: rgba(0,0,0,0.1);
+            cursor: pointer;
+            transition: all 0.25s ease;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 10px;
+        }
+        .pdf-drag-drop-zone:hover, .pdf-drag-drop-zone.dragover {
+            border-color: var(--primary);
+            background: rgba(99, 102, 241, 0.05);
+        }
+        .difficulty-tag {
+            display: inline-block;
+            font-size: 10px;
+            text-transform: uppercase;
+            font-weight: 700;
+            padding: 3px 8px;
+            border-radius: 6px;
+            letter-spacing: 0.5px;
+            margin-bottom: 12px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+        .tag-easy { background: rgba(16, 185, 129, 0.12); color: #34d399; border: 1px solid rgba(16, 185, 129, 0.2); }
+        .tag-medium { background: rgba(59, 130, 246, 0.12); color: #60a5fa; border: 1px solid rgba(59, 130, 246, 0.2); }
+        .tag-hard { background: rgba(245, 158, 11, 0.12); color: #fbbf24; border: 1px solid rgba(245, 158, 11, 0.2); }
+        .tag-expert { background: rgba(236, 72, 153, 0.12); color: #f472b6; border: 1px solid rgba(236, 72, 153, 0.2); }
+        
+        /* Short Answer custom fields */
+        .sa-textarea-wrapper {
+            margin-top: 14px;
+            position: relative;
+        }
+        .sa-textarea {
+            width: 100%;
+            min-height: 120px;
+            padding: 14px;
+            border-radius: 12px;
+            background: rgba(0,0,0,0.25);
+            border: 1px solid rgba(255,255,255,0.08);
+            color: white;
+            font-size: 14px;
+            line-height: 1.6;
+            resize: vertical;
+            transition: all 0.3s ease;
+        }
+        .sa-textarea:focus {
+            outline: none;
+            border-color: var(--primary);
+            box-shadow: 0 0 15px rgba(99, 102, 241, 0.15);
+        }
+        .sa-textarea:disabled {
+            background: rgba(0,0,0,0.4);
+            border-color: rgba(255,255,255,0.02);
+            color: #94a3b8;
+            cursor: not-allowed;
+        }
+        .sa-char-count {
+            position: absolute;
+            bottom: 10px;
+            right: 14px;
+            font-size: 11px;
+            color: #64748b;
+        }
+        .sa-eval-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            font-size: 12px;
+            font-weight: 600;
+            padding: 6px 12px;
+            border-radius: 8px;
+            margin-bottom: 14px;
+        }
+        .sa-eval-badge.correct {
+            background: rgba(16, 185, 129, 0.12);
+            color: #34d399;
+            border: 1px solid rgba(16, 185, 129, 0.2);
+        }
+        .sa-eval-badge.incorrect {
+            background: rgba(239, 68, 68, 0.12);
+            color: #f87171;
+            border: 1px solid rgba(239, 68, 68, 0.2);
+        }
+        .sa-feedback-text {
+            line-height: 1.6;
+            font-size: 14px;
+            color: #cbd5e1;
+        }
+    </style>
+</head>
+<body>
+    <!-- Loading Screen Overlay -->
+    <div id="loadingScreen" class="loading-screen-overlay" style="display: none;">
+        <div class="loading-spinner-wrapper">
+            <div class="loading-spinner-glow"></div>
+            <i class="fas fa-sparkles fa-spin spinner-logo"></i>
+            <h2 class="loading-title">Helena</h2>
+            <p class="loading-subtitle">Initializing your personal AI mentor...</p>
+        </div>
+    </div>
+
+    <!-- LANDING PAGE -->
+    <div id="landingPage" class="landing-page">
+        <!-- Navbar -->
+        <nav class="landing-nav" id="landingNav">
+            <a href="#hero" class="logo">
+                <i class="fas fa-sparkles"></i>
+                <span>Helena</span>
+            </a>
+            <ul class="nav-links">
+                <li><a href="#services">Services</a></li>
+                <li><a href="#how-it-works">How It Works</a></li>
+                <li><a href="#pricing">Pricing</a></li>
+                <li><a href="#testimonials">Reviews</a></li>
+                <li><a href="#contact">Contact</a></li>
+            </ul>
+            <div class="nav-cta">
+                <button class="btn-ghost" onclick="goToSignIn()">Sign In</button>
+                <button class="btn-glow" onclick="goToSignUp()">Get Started Free</button>
+            </div>
+            <button class="mobile-toggle" aria-label="Menu">
+                <i class="fas fa-bars"></i>
+            </button>
+        </nav>
+
+        <!-- Hero -->
+        <section class="hero" id="hero">
+            <div class="hero-bg"></div>
+            <div class="hero-particles">
+                <div class="particle"></div><div class="particle"></div><div class="particle"></div>
+                <div class="particle"></div><div class="particle"></div><div class="particle"></div>
+            </div>
+            <div class="hero-content">
+                <div class="hero-badge">
+                    <i class="fas fa-sparkles"></i> AI-Powered Education Platform
+                </div>
+                <h1>Learn Smarter with<br><span class="gradient-text">Artificial Intelligence</span></h1>
+                <p class="hero-desc">Experience personalized tutoring that adapts to your learning style. Master any subject with AI-driven lessons, interactive quizzes, and real-time progress tracking.</p>
+                <div class="hero-actions">
+                    <button class="btn-hero-primary" onclick="goToSignUp()">
+                        Start Learning Free <i class="fas fa-arrow-right"></i>
+                    </button>
+                    <button class="btn-hero-secondary" onclick="document.getElementById('services').scrollIntoView({behavior:'smooth'})">
+                        <i class="fas fa-play-circle"></i> Explore Features
+                    </button>
+                </div>
+                <div class="hero-stats">
+                    <div class="hero-stat">
+                        <span class="hero-stat-value" data-count="10000" data-suffix="+">0</span>
+                        <span class="hero-stat-label">Active Students</span>
+                    </div>
+                    <div class="hero-stat">
+                        <span class="hero-stat-value" data-count="50" data-suffix="+">0</span>
+                        <span class="hero-stat-label">Subjects Covered</span>
+                    </div>
+                    <div class="hero-stat">
+                        <span class="hero-stat-value" data-count="98" data-suffix="%">0</span>
+                        <span class="hero-stat-label">Satisfaction Rate</span>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Services -->
+        <section class="landing-section" id="services">
+            <div class="section-header-center reveal">
+                <span class="section-label"><i class="fas fa-cubes"></i> Our Services</span>
+                <h2 class="section-title">Everything You Need to Excel</h2>
+                <p class="section-desc">Comprehensive AI-powered learning tools designed to help you understand, practice, and master any subject efficiently.</p>
+            </div>
+            <div class="features-grid">
+                <div class="feature-card reveal" style="--card-accent:#6366f1">
+                    <div class="feature-icon" style="background:rgba(99,102,241,0.12);color:#818cf8">
+                        <i class="fas fa-robot"></i>
+                    </div>
+                    <h3>AI Chat Tutoring</h3>
+                    <p>Get instant, detailed explanations on any topic. Our AI adapts to your level and explains concepts in a way you understand.</p>
+                </div>
+                <div class="feature-card reveal" style="--card-accent:#10b981">
+                    <div class="feature-icon" style="background:rgba(16,185,129,0.12);color:#34d399">
+                        <i class="fas fa-clipboard-check"></i>
+                    </div>
+                    <h3>Smart Quizzes</h3>
+                    <p>AI-generated quizzes that adapt to your knowledge level. Track your understanding and identify areas for improvement.</p>
+                </div>
+                <div class="feature-card reveal" style="--card-accent:#f59e0b">
+                    <div class="feature-icon" style="background:rgba(245,158,11,0.12);color:#fbbf24">
+                        <i class="fas fa-chart-line"></i>
+                    </div>
+                    <h3>Progress Analytics</h3>
+                    <p>Detailed dashboards showing your learning journey, strengths, and areas to focus on with actionable insights.</p>
+                </div>
+                <div class="feature-card reveal" style="--card-accent:#3b82f6">
+                    <div class="feature-icon" style="background:rgba(59,130,246,0.12);color:#60a5fa">
+                        <i class="fas fa-brain"></i>
+                    </div>
+                    <h3>Adaptive Learning</h3>
+                    <p>Our AI remembers your conversations and adapts content difficulty based on your performance and preferences.</p>
+                </div>
+                <div class="feature-card reveal" style="--card-accent:#ec4899">
+                    <div class="feature-icon" style="background:rgba(236,72,153,0.12);color:#f472b6">
+                        <i class="fas fa-book-open"></i>
+                    </div>
+                    <h3>Multi-Subject Support</h3>
+                    <p>From Mathematics and Science to Programming and History — learn across 50+ subjects with expert-level guidance.</p>
+                </div>
+                <div class="feature-card reveal" style="--card-accent:#8b5cf6">
+                    <div class="feature-icon" style="background:rgba(139,92,246,0.12);color:#a78bfa">
+                        <i class="fas fa-clock"></i>
+                    </div>
+                    <h3>24/7 Availability</h3>
+                    <p>Learn at your own pace, anytime, anywhere. Helena is always ready to help you, no scheduling needed.</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- How It Works -->
+        <section class="landing-section" id="how-it-works" style="background:rgba(30,41,59,0.2)">
+            <div class="section-header-center reveal">
+                <span class="section-label"><i class="fas fa-route"></i> How It Works</span>
+                <h2 class="section-title">Start Learning in 3 Steps</h2>
+                <p class="section-desc">Getting started is simple. Create your account and begin your personalized learning journey in minutes.</p>
+            </div>
+            <div class="steps-container reveal">
+                <div class="step-card">
+                    <div class="step-number">1</div>
+                    <h3>Create Account</h3>
+                    <p>Sign up for free in seconds. No credit card required to start your learning journey.</p>
+                </div>
+                <div class="step-card">
+                    <div class="step-number">2</div>
+                    <h3>Choose Your Subject</h3>
+                    <p>Pick from 50+ subjects or just ask a question. The AI adapts to any topic instantly.</p>
+                </div>
+                <div class="step-card">
+                    <div class="step-number">3</div>
+                    <h3>Learn & Grow</h3>
+                    <p>Chat with Helena, take quizzes, and track your progress as you master new skills.</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- Pricing -->
+        <section class="landing-section" id="pricing">
+            <div class="section-header-center reveal">
+                <span class="section-label"><i class="fas fa-tags"></i> Pricing</span>
+                <h2 class="section-title">Simple, Transparent Pricing</h2>
+                <p class="section-desc">Choose the plan that fits your learning goals. Start free and upgrade as you grow.</p>
+            </div>
+            <div class="pricing-grid reveal">
+                <div class="pricing-card">
+                    <h3>Free</h3>
+                    <div class="price">$0<span>/month</span></div>
+                    <p class="price-desc">Perfect for getting started</p>
+                    <ul class="pricing-features">
+                        <li><i class="fas fa-check"></i> 20 AI chat messages/day</li>
+                        <li><i class="fas fa-check"></i> 3 quizzes per week</li>
+                        <li><i class="fas fa-check"></i> Basic progress tracking</li>
+                        <li><i class="fas fa-check"></i> 5 subjects available</li>
+                        <li><i class="fas fa-xmark"></i> Priority support</li>
+                    </ul>
+                    <button class="btn-pricing outline" onclick="goToSignUp()">Get Started</button>
+                </div>
+                <div class="pricing-card featured">
+                    <div class="pricing-badge">Most Popular</div>
+                    <h3>Pro</h3>
+                    <div class="price">$12<span>/month</span></div>
+                    <p class="price-desc">Best for serious learners</p>
+                    <ul class="pricing-features">
+                        <li><i class="fas fa-check"></i> Unlimited AI chat</li>
+                        <li><i class="fas fa-check"></i> Unlimited quizzes</li>
+                        <li><i class="fas fa-check"></i> Advanced analytics</li>
+                        <li><i class="fas fa-check"></i> All 50+ subjects</li>
+                        <li><i class="fas fa-check"></i> Priority support</li>
+                    </ul>
+                    <button class="btn-pricing filled" onclick="goToSignUp()">Start Pro Trial</button>
+                </div>
+                <div class="pricing-card">
+                    <h3>Enterprise</h3>
+                    <div class="price">$49<span>/month</span></div>
+                    <p class="price-desc">For teams & institutions</p>
+                    <ul class="pricing-features">
+                        <li><i class="fas fa-check"></i> Everything in Pro</li>
+                        <li><i class="fas fa-check"></i> Team management</li>
+                        <li><i class="fas fa-check"></i> Custom subjects</li>
+                        <li><i class="fas fa-check"></i> API access</li>
+                        <li><i class="fas fa-check"></i> Dedicated support</li>
+                    </ul>
+                    <button class="btn-pricing outline" onclick="goToSignUp()">Contact Sales</button>
+                </div>
+            </div>
+        </section>
+
+        <!-- Testimonials -->
+        <section class="landing-section" id="testimonials" style="background:rgba(30,41,59,0.2)">
+            <div class="section-header-center reveal">
+                <span class="section-label"><i class="fas fa-star"></i> Testimonials</span>
+                <h2 class="section-title">Loved by Students Worldwide</h2>
+                <p class="section-desc">See what our learners have to say about their experience with Helena.</p>
+            </div>
+            <div class="testimonials-grid reveal">
+                <div class="testimonial-card">
+                    <div class="testimonial-stars"><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i></div>
+                    <p class="testimonial-text">"Helena helped me ace my calculus exam. The explanations are so clear and patient — better than any tutor I've had!"</p>
+                    <div class="testimonial-author">
+                        <div class="testimonial-avatar">SK</div>
+                        <div><div class="testimonial-name">Sarah K.</div><div class="testimonial-role">Computer Science Student</div></div>
+                    </div>
+                </div>
+                <div class="testimonial-card">
+                    <div class="testimonial-stars"><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i></div>
+                    <p class="testimonial-text">"The quiz feature is amazing! It identified exactly where I was weak in chemistry and helped me improve my grade from C to A."</p>
+                    <div class="testimonial-author">
+                        <div class="testimonial-avatar">MR</div>
+                        <div><div class="testimonial-name">Michael R.</div><div class="testimonial-role">High School Senior</div></div>
+                    </div>
+                </div>
+                <div class="testimonial-card">
+                    <div class="testimonial-stars"><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star-half-alt"></i></div>
+                    <p class="testimonial-text">"I use Helena to learn Python programming. It's like having a mentor available 24/7. The progress tracking keeps me motivated!"</p>
+                    <div class="testimonial-author">
+                        <div class="testimonial-avatar">AP</div>
+                        <div><div class="testimonial-name">Aisha P.</div><div class="testimonial-role">Self-taught Developer</div></div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Contact -->
+        <section class="landing-section" id="contact">
+            <div class="section-header-center reveal">
+                <span class="section-label"><i class="fas fa-envelope"></i> Contact Us</span>
+                <h2 class="section-title">Get in Touch</h2>
+                <p class="section-desc">Have questions? We'd love to hear from you. Send us a message and we'll respond promptly.</p>
+            </div>
+            <div class="contact-container reveal">
+                <div class="contact-info">
+                    <h3>Let's Connect</h3>
+                    <p>Whether you have a question about features, pricing, or anything else, our team is ready to answer all your questions.</p>
+                    <div class="contact-methods">
+                        <div class="contact-method">
+                            <div class="contact-method-icon"><i class="fas fa-envelope"></i></div>
+                            <div><div class="contact-method-label">Email</div><div class="contact-method-value">support@helena.ai</div></div>
+                        </div>
+                        <div class="contact-method">
+                            <div class="contact-method-icon"><i class="fas fa-phone"></i></div>
+                            <div><div class="contact-method-label">Phone</div><div class="contact-method-value">+1 (555) 123-4567</div></div>
+                        </div>
+                        <div class="contact-method">
+                            <div class="contact-method-icon"><i class="fas fa-map-marker-alt"></i></div>
+                            <div><div class="contact-method-label">Address</div><div class="contact-method-value">123 Learning Street, Education City</div></div>
+                        </div>
+                        <div class="contact-method">
+                            <div class="contact-method-icon"><i class="fas fa-clock"></i></div>
+                            <div><div class="contact-method-label">Hours</div><div class="contact-method-value">24/7 AI Support &bull; Human: Mon-Fri 9-6</div></div>
+                        </div>
+                    </div>
+                </div>
+                <div class="contact-form-card">
+                    <form onsubmit="handleContactForm(event)">
+                        <div class="form-row-2">
+                            <div class="form-group"><label>Your Name</label><input type="text" placeholder="John Doe" required></div>
+                            <div class="form-group"><label>Email Address</label><input type="email" placeholder="john@example.com" required></div>
+                        </div>
+                        <div class="form-group"><label>Subject</label><input type="text" placeholder="How can we help?" required></div>
+                        <div class="form-group"><label>Message</label><textarea placeholder="Tell us more about your inquiry..." rows="4" required></textarea></div>
+                        <button type="submit" class="btn-pricing filled" style="margin-top:8px"><i class="fas fa-paper-plane"></i> Send Message</button>
+                    </form>
+                </div>
+            </div>
+        </section>
+
+        <!-- Footer -->
+        <footer class="landing-footer">
+            <div class="footer-grid">
+                <div class="footer-brand">
+                    <a href="#" class="logo"><i class="fas fa-sparkles"></i><span>Helena</span></a>
+                    <p>Empowering learners worldwide with Helena, your personalized AI mentor. Learn smarter, not harder.</p>
+                    <div class="social-links">
+                        <a href="#" aria-label="Twitter"><i class="fab fa-twitter"></i></a>
+                        <a href="#" aria-label="LinkedIn"><i class="fab fa-linkedin-in"></i></a>
+                        <a href="#" aria-label="GitHub"><i class="fab fa-github"></i></a>
+                        <a href="#" aria-label="YouTube"><i class="fab fa-youtube"></i></a>
+                    </div>
+                </div>
+                <div class="footer-col">
+                    <h4>Product</h4>
+                    <ul>
+                        <li><a href="#services">Features</a></li>
+                        <li><a href="#pricing">Pricing</a></li>
+                        <li><a href="#testimonials">Reviews</a></li>
+                        <li><a href="#">Updates</a></li>
+                    </ul>
+                </div>
+                <div class="footer-col">
+                    <h4>Company</h4>
+                    <ul>
+                        <li><a href="#">About Us</a></li>
+                        <li><a href="#">Careers</a></li>
+                        <li><a href="#">Blog</a></li>
+                        <li><a href="#contact">Contact</a></li>
+                    </ul>
+                </div>
+                <div class="footer-col">
+                    <h4>Support</h4>
+                    <ul>
+                        <li><a href="#">Help Center</a></li>
+                        <li><a href="#">Documentation</a></li>
+                        <li><a href="#">API Reference</a></li>
+                        <li><a href="#">Community</a></li>
+                    </ul>
+                </div>
+            </div>
+            <div class="footer-bottom">
+                <span>&copy; 2026 Helena. All rights reserved.</span>
+                <div class="footer-bottom-links">
+                    <a href="#">Privacy Policy</a>
+                    <a href="#">Terms of Service</a>
+                    <a href="#">Cookie Policy</a>
+                </div>
+            </div>
+        </footer>
+    </div>
+
+    <!-- AUTH SCREEN -->
+    <div id="authScreen" class="auth-screen" style="display: none;">
+        <a href="#" onclick="showLandingPage(); return false;" style="position:absolute;top:24px;left:32px;color:#94a3b8;font-size:14px;display:flex;align-items:center;gap:8px;text-decoration:none;z-index:10;transition:color 0.3s;" onmouseover="this.style.color='#818cf8'" onmouseout="this.style.color='#94a3b8'">
+            <i class="fas fa-arrow-left"></i> Back to Home
+        </a>
+        <div class="auth-container">
+            <div class="auth-left">
+                <div class="auth-branding">
+                    <div class="logo">
+                        <i class="fas fa-sparkles"></i>
+                        <span>Helena</span>
+                    </div>
+                    <h1>Your Intelligent<br>Learning Companion</h1>
+                    <p>Personalized education powered by artificial intelligence. Learn anything, anytime, at your own pace.</p>
+                    <div class="auth-features">
+                        <div class="auth-feature">
+                            <i class="fas fa-brain"></i>
+                            <span>Adaptive Learning</span>
+                        </div>
+                        <div class="auth-feature">
+                            <i class="fas fa-comments"></i>
+                            <span>Interactive Chat</span>
+                        </div>
+                        <div class="auth-feature">
+                            <i class="fas fa-chart-line"></i>
+                            <span>Track Progress</span>
+                        </div>
+                        <div class="auth-feature">
+                            <i class="fas fa-clipboard-check"></i>
+                            <span>Smart Quizzes</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="auth-right">
+                <!-- LOGIN FORM -->
+                <div id="loginForm" class="auth-form">
+                    <h2>Welcome Back</h2>
+                    <p>Sign in to continue your learning journey</p>
+                    <form onsubmit="handleLogin(event)">
+                        <div class="form-group">
+                            <label><i class="fas fa-user"></i> Username</label>
+                            <input type="text" id="loginUsername" placeholder="Enter your username" required>
+                        </div>
+                        <div class="form-group">
+                            <label><i class="fas fa-lock"></i> Password</label>
+                            <input type="password" id="loginPassword" placeholder="Enter your password" required>
+                        </div>
+                        <button type="submit" class="btn btn-primary btn-full" id="loginBtn">
+                            <span>Sign In</span>
+                            <i class="fas fa-arrow-right"></i>
+                        </button>
+                    </form>
+                    <p class="auth-switch">
+                        Don't have an account? 
+                        <a href="#" onclick="showRegister()">Sign Up</a>
+                    </p>
+                </div>
+
+                <!-- REGISTER FORM -->
+                <div id="registerForm" class="auth-form" style="display: none;">
+                    <h2>Create Account</h2>
+                    <p>Start your personalized learning experience</p>
+                    <form onsubmit="handleRegister(event)">
+                        <div class="form-group">
+                            <label><i class="fas fa-user"></i> Full Name</label>
+                            <input type="text" id="regFullName" placeholder="Enter your full name">
+                        </div>
+                        <div class="form-group">
+                            <label><i class="fas fa-school"></i> Class/Grade</label>
+                            <input type="text" id="regClass" placeholder="e.g., 10th Grade" required>
+                        </div>
+                        <div class="form-group">
+                            <label><i class="fas fa-book"></i> Favorite Subject</label>
+                            <input type="text" id="regSubject" placeholder="e.g., Science, Math" required>
+                        </div>
+                        <div class="form-group">
+                            <label><i class="fas fa-at"></i> Username</label>
+                            <input type="text" id="regUsername" placeholder="Choose a username" required>
+                        </div>
+                        <div class="form-group">
+                            <label><i class="fas fa-envelope"></i> Email</label>
+                            <input type="email" id="regEmail" placeholder="Enter your email" required>
+                        </div>
+                        <div class="form-group">
+                            <label><i class="fas fa-lock"></i> Password</label>
+                            <input type="password" id="regPassword" placeholder="Create a password" required minlength="6">
+                        </div>
+                        <button type="submit" class="btn btn-primary btn-full" id="registerBtn">
+                            <span>Create Account</span>
+                            <i class="fas fa-arrow-right"></i>
+                        </button>
+                    </form>
+                    <p class="auth-switch">
+                        Already have an account? 
+                        <a href="#" onclick="showLogin()">Sign In</a>
+                    </p>
+                </div>
+
+                <div id="authError" class="auth-error" style="display: none;"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- MAIN APP -->
+    <div id="mainApp" class="main-app" style="display: none;">
+        <div id="sidebarOverlay" class="sidebar-overlay" onclick="toggleSidebar()"></div>
+        <!-- SIDEBAR -->
+        <aside class="sidebar" id="sidebar">
+            <div class="sidebar-header">
+                <div class="logo">
+                    <i class="fas fa-sparkles"></i>
+                    <span>Helena</span>
+                </div>
+                <button class="sidebar-toggle" onclick="toggleSidebar()">
+                    <i class="fas fa-bars"></i>
+                </button>
+            </div>
+
+            <nav class="sidebar-nav">
+                <button class="nav-item active" onclick="showSection('chat')" data-section="chat">
+                    <i class="fas fa-comments"></i>
+                    <span>Chat</span>
+                </button>
+                <button class="nav-item" onclick="showSection('dashboard')" data-section="dashboard">
+                    <i class="fas fa-chart-pie"></i>
+                    <span>Dashboard</span>
+                </button>
+                <button class="nav-item" onclick="showSection('roadmap')" data-section="roadmap">
+                    <i class="fas fa-map-marked-alt"></i>
+                    <span>AI Roadmap</span>
+                </button>
+                <button class="nav-item btn-sidebar-action" onclick="showSection('roadmap'); goBackToRoadmapForm();">
+                    <i class="fas fa-plus-circle"></i>
+                    <span>New Roadmap</span>
+                </button>
+                <button class="nav-item" onclick="showSection('quiz')" data-section="quiz">
+                    <i class="fas fa-clipboard-check"></i>
+                    <span>Quizzes</span>
+                </button>
+                <button class="nav-item" onclick="showSection('settings')" data-section="settings">
+                    <i class="fas fa-cog"></i>
+                    <span>Settings</span>
+                </button>
+            </nav>
+
+            <!-- Helena Study Streak -->
+            <div id="helenaStreakIndicator" style="margin-top: 8px;">
+                <!-- Dynamically populated -->
+            </div>
+
+            <!-- Conversation History -->
+            <div class="sidebar-section" id="conversationList">
+                <div class="sidebar-section-header">
+                    <h3>Conversations</h3>
+                    <button onclick="createNewConversation()" title="New Chat">
+                        <i class="fas fa-plus"></i>
+                    </button>
+                </div>
+                <div class="conv-search-wrapper">
+                    <input type="text" class="conv-search-input" id="convSearch" placeholder="Search conversations..." oninput="filterConversations(this.value)">
+                </div>
+                <div class="conversation-items" id="conversationItems">
+                    <!-- Dynamically populated -->
+                </div>
+            </div>
+
+            <div class="sidebar-footer">
+                <div class="user-info" id="userInfo">
+                    <div class="user-avatar">
+                        <i class="fas fa-user"></i>
+                    </div>
+                    <div class="user-details">
+                        <span class="user-name" id="userName">User</span>
+                        <span class="user-email" id="userEmail">user@email.com</span>
+                    </div>
+                    <button onclick="logout()" title="Logout">
+                        <i class="fas fa-sign-out-alt"></i>
+                    </button>
+                </div>
+            </div>
+        </aside>
+
+        <!-- MAIN CONTENT -->
+        <main class="main-content">
+            <!-- CHAT SECTION -->
+            <section id="chatSection" class="section chat-section">
+                <div class="chat-header">
+                    <button class="mobile-menu" onclick="toggleSidebar()">
+                        <i class="fas fa-bars"></i>
+                    </button>
+                    <div class="chat-header-info">
+                        <h2 id="chatTitle">New Conversation</h2>
+                        <span class="chat-subtitle">Ready when you are</span>
+                    </div>
+                    <div class="chat-header-actions">
+                        <div class="provider-status" id="providerStatus">
+                            <span class="status-dot offline"></span>
+                            <span>Connecting</span>
+                        </div>
+                        <select id="subjectSelect" class="subject-select" onchange="updateSubject()">
+                            <option value="">All Subjects</option>
+                            <option value="Mathematics">Mathematics</option>
+                            <option value="Science">Science</option>
+                            <option value="Programming">Programming</option>
+                            <option value="History">History</option>
+                            <option value="English">English</option>
+                            <option value="Physics">Physics</option>
+                            <option value="Chemistry">Chemistry</option>
+                            <option value="Biology">Biology</option>
+                        </select>
+                        <button class="icon-btn" onclick="toggleTheme()" id="themeToggle" title="Light mode">
+                            <i class="fas fa-sun"></i>
+                        </button>
+                    </div>
+                </div>
+
+                <div class="chat-messages" id="chatMessages">
+                    <div class="welcome-message">
+                        <div class="welcome-icon">
+                            <i class="fas fa-graduation-cap"></i>
+                        </div>
+                        <h2>What are we learning today?</h2>
+                        <p>Ask a question, paste a problem, or bring a topic you want to understand.</p>
+                        <div class="quick-actions">
+                            <button onclick="quickAction('Explain photosynthesis step by step')"><i class="fas fa-seedling"></i><span>Photosynthesis</span></button>
+                            <button onclick="quickAction('Solve 2x^2 + 5x - 3 = 0 step by step')"><i class="fas fa-square-root-variable"></i><span>Quadratics</span></button>
+                            <button onclick="quickAction('Teach me Python functions with examples')"><i class="fas fa-code"></i><span>Python functions</span></button>
+                            <button onclick="quickAction('What caused World War 1?')"><i class="fas fa-landmark"></i><span>World War 1</span></button>
+                            <button onclick="quickAction('Explain Newton\'s laws with real examples')"><i class="fas fa-atom"></i><span>Newton laws</span></button>
+                            <button onclick="quickAction('Help me structure an essay')"><i class="fas fa-pen-nib"></i><span>Essay structure</span></button>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="chat-input-container">
+                    <div id="chatAttachmentArea" class="chat-attachment-area" style="display:none;"></div>
+                    <div class="chat-input-wrapper">
+                        <button class="voice-btn" onclick="triggerChatFileUpload()" id="chatUploadBtn" title="Upload Document Context">
+                            <i class="fas fa-paperclip"></i>
+                        </button>
+                        <input type="file" id="chatFileInput" accept=".pdf,.txt,.py,.js,.html,.css,.json,.md" style="display:none;" onchange="handleChatFileUpload(event)">
+                        <textarea 
+                            id="chatInput" 
+                            placeholder="Ask anything..."
+                            rows="1"
+                            onkeydown="handleChatKeydown(event)"
+                            oninput="autoResize(this); updateCharCounter(this);"
+                        ></textarea>
+                        <button class="voice-btn" onclick="toggleDictation()" id="dictationBtn" title="Speak">
+                            <i class="fas fa-microphone"></i>
+                        </button>
+                        <button class="voice-btn" onclick="toggleVoiceOutput()" id="voiceOutputBtn" title="Read aloud">
+                            <i class="fas fa-volume-mute"></i>
+                        </button>
+                        <button class="send-btn" onclick="sendMessage()" id="sendBtn">
+                            <i class="fas fa-paper-plane"></i>
+                        </button>
+                        <button class="stop-btn" onclick="stopGeneration()" id="stopBtn" title="Stop generating" style="display:none;">
+                            <i class="fas fa-stop"></i>
+                        </button>
+                    </div>
+                    <div class="input-hint">
+                        <span>Helena can make mistakes. Verify important information.</span>
+                        <span id="charCounter"></span>
+                    </div>
+                </div>
+            </section>
+
+            <!-- QUIZ SECTION -->
+            <section id="quizSection" class="section quiz-section" style="display: none;">
+                <div class="section-header">
+                    <button class="mobile-menu" onclick="toggleSidebar()">
+                        <i class="fas fa-bars"></i>
+                    </button>
+                    <h2><i class="fas fa-clipboard-check"></i> Quizzes</h2>
+                </div>
+
+                <!-- Quiz Generator -->
+                <div id="quizGenerator" class="quiz-generator">
+                    <!-- Conversational Onboarding Wizard Card -->
+                    <div class="quiz-gen-card wizard-card">
+                        <div class="quiz-gen-header">
+                            <div class="wizard-header-logo">
+                                <i class="fas fa-sparkles"></i>
+                            </div>
+                            <div>
+                                <h3>Helena Quiz Architect</h3>
+                                <p>Personalized step-by-step academic quiz generation</p>
+                            </div>
+                        </div>
+                        
+                        <!-- Conversational Wizard Window -->
+                        <div class="wizard-chat-container" id="wizardChatContainer">
+                            <!-- Helena welcome message -->
+                            <div class="wizard-message assistant">
+                                <div class="wizard-avatar"><i class="fas fa-graduation-cap"></i></div>
+                                <div class="wizard-bubble-wrapper">
+                                    <div class="wizard-bubble">
+                                        Hello! I'm Helena, your intelligent mentor. Let's design a hyper-personalized quiz. <br><br>
+                                        To get started, <strong>what subject are we testing today?</strong>
+                                        <div class="wizard-options-grid" id="wizardSubjectOptions" style="margin-top: 14px;">
+                                            <button type="button" class="wizard-chip" onclick="selectWizardSubject('Mathematics')"><i class="fas fa-calculator"></i> Mathematics</button>
+                                            <button type="button" class="wizard-chip" onclick="selectWizardSubject('Science')"><i class="fas fa-flask"></i> Science</button>
+                                            <button type="button" class="wizard-chip" onclick="selectWizardSubject('Biology')"><i class="fas fa-dna"></i> Biology</button>
+                                            <button type="button" class="wizard-chip" onclick="selectWizardSubject('Chemistry')"><i class="fas fa-atom"></i> Chemistry</button>
+                                            <button type="button" class="wizard-chip" onclick="selectWizardSubject('Physics')"><i class="fas fa-bolt"></i> Physics</button>
+                                            <button type="button" class="wizard-chip" onclick="selectWizardSubject('Programming')"><i class="fas fa-code"></i> Programming</button>
+                                            <button type="button" class="wizard-chip" onclick="selectWizardSubject('History')"><i class="fas fa-landmark"></i> History</button>
+                                            <button type="button" class="wizard-chip" onclick="selectWizardSubject('English')"><i class="fas fa-pen-nib"></i> English</button>
+                                        </div>
+                                        <div class="wizard-input-wrapper" style="margin-top: 14px; display: flex; gap: 8px;">
+                                            <input type="text" class="wizard-text-input" id="wizardSubjectInput" placeholder="Or type a custom subject..." onkeydown="handleWizardSubjectKeydown(event)" style="flex: 1; padding: 10px 14px; border-radius: 8px; border: 1px solid rgba(255,255,255,0.08); background: rgba(0,0,0,0.2); color: white; font-size: 13px;">
+                                            <button type="button" class="btn btn-primary" onclick="submitCustomSubject()" style="padding: 8px 16px;"><i class="fas fa-paper-plane"></i></button>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Progress Bar / Onboarding Navigation -->
+                        <div class="wizard-progress-bar-container" style="padding: 16px 24px; border-top: 1px solid rgba(255,255,255,0.05); background: rgba(0,0,0,0.1);">
+                            <div class="wizard-progress-track" style="height: 6px; background: rgba(255,255,255,0.05); border-radius: 3px; overflow: hidden; margin-bottom: 12px;">
+                                <div class="wizard-progress-fill" id="wizardProgressFill" style="width: 16%; height: 100%; background: linear-gradient(90deg, var(--primary), #a855f7); border-radius: 3px; transition: width 0.3s ease;"></div>
+                            </div>
+                            <div class="wizard-steps-indicators" style="display: flex; justify-content: space-between; font-size: 11px; color: #94a3b8; font-weight: 500;">
+                                <span class="wizard-step-dot active" id="stepIndicator1" style="color: var(--primary);">1. Subject</span>
+                                <span class="wizard-step-dot" id="stepIndicator2">2. Grade</span>
+                                <span class="wizard-step-dot" id="stepIndicator3">3. Topic/PDF</span>
+                                <span class="wizard-step-dot" id="stepIndicator4">4. Type</span>
+                                <span class="wizard-step-dot" id="stepIndicator5">5. Level</span>
+                                <span class="wizard-step-dot" id="stepIndicator6">6. Size</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Topic Analytics -->
+                    <div class="quiz-analytics" id="quizAnalytics" style="margin-top: 20px; padding: 20px; background: rgba(15,23,42,0.6); border: 1px solid rgba(255,255,255,0.06); border-radius: 12px;">
+                        <h3 style="margin: 0 0 14px; font-size: 15px;"><i class="fas fa-chart-bar"></i> Topic Performance Analytics</h3>
+                        <div id="quizAnalyticsPanel">
+                            <p style="font-size: 13px; color: #94a3b8; margin: 0;">Complete a quiz to see topic-wise performance analytics here.</p>
+                        </div>
+                    </div>
+
+                    <!-- Quiz History -->
+                    <div class="quiz-history" id="quizHistory">
+                        <h3><i class="fas fa-history"></i> Recent Quiz Results</h3>
+                        <div class="quiz-history-list" id="quizHistoryList">
+                            <!-- Dynamically populated -->
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Active Quiz -->
+                <div id="activeQuiz" class="active-quiz" style="display: none;">
+                    <div class="quiz-progress-bar">
+                        <div class="quiz-progress-fill" id="quizProgressFill"></div>
+                    </div>
+                    <div class="quiz-info">
+                        <div style="display: flex; align-items: center; gap: 12px; flex-wrap: wrap;">
+                            <h3 id="quizTitle" style="margin: 0;">Quiz Title</h3>
+                            <span id="quizAdaptiveBadge" style="display: none; font-size: 12px; padding: 4px 12px; background: rgba(168,85,247,0.15); border: 1px solid rgba(168,85,247,0.3); border-radius: 20px; color: #c4b5fd; align-items: center; gap: 6px;"></span>
+                        </div>
+                        <span class="quiz-counter" id="quizCounter">Question 1 of 5</span>
+                    </div>
+                    <div class="quiz-question-card" id="quizQuestionCard">
+                        <!-- Dynamically populated -->
+                    </div>
+                    <div class="quiz-actions" style="display: flex; justify-content: space-between; align-items: center; width: 100%;">
+                        <div style="display: flex; gap: 10px;">
+                            <button class="btn btn-secondary" id="quizPrevBtn" onclick="prevQuestion()" disabled>
+                                <i class="fas fa-arrow-left"></i> Previous
+                            </button>
+                            <button class="btn btn-primary" id="quizNextBtn" onclick="nextQuestion()">
+                                Next <i class="fas fa-arrow-right"></i>
+                            </button>
+                        </div>
+                        <button class="btn" id="quizSubmitBtn" onclick="submitQuizEarly()" style="background: linear-gradient(135deg, #10b981, #059669); color: white; border: none; font-weight: 600;">
+                            <i class="fas fa-check-circle"></i> Submit Quiz
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Quiz Results -->
+                <div id="quizResults" class="quiz-results" style="display: none;">
+                    <!-- Dynamically populated -->
+                </div>
+            </section>
+
+            <!-- DASHBOARD SECTION -->
+            <section id="dashboardSection" class="section dashboard-section" style="display: none;">
+                <div class="section-header">
+                    <button class="mobile-menu" onclick="toggleSidebar()">
+                        <i class="fas fa-bars"></i>
+                    </button>
+                    <h2><i class="fas fa-chart-pie"></i> Learning Dashboard</h2>
+                    <button class="btn btn-secondary" onclick="loadDashboard()" style="margin-left: auto; padding: 6px 12px; font-size: 13px;">
+                        <i class="fas fa-sync-alt"></i> Refresh
+                    </button>
+                </div>
+                <div class="progress-content" id="dashboardContent">
+                    <div class="loading-spinner">
+                        <i class="fas fa-spinner fa-spin"></i>
+                        <p>Gathering your learning insights...</p>
+                    </div>
+                </div>
+            </section>
+
+            <!-- ROADMAP SECTION -->
+            <section id="roadmapSection" class="section roadmap-section" style="display: none;">
+                <div class="section-header">
+                    <button class="mobile-menu" onclick="toggleSidebar()">
+                        <i class="fas fa-bars"></i>
+                    </button>
+                    <h2><i class="fas fa-route"></i> Learning Roadmap</h2>
+                </div>
+
+                <!-- Enhanced Roadmap Content -->
+                <div id="roadmapContent">
+                    <div class="loading-spinner">
+                        <i class="fas fa-spinner fa-spin"></i>
+                        <p>Loading your learning roadmap...</p>
+                    </div>
+                </div>
+            </section>
+
+            <!-- SETTINGS SECTION -->
+            <section id="settingsSection" class="section settings-section" style="display: none;">
+                <div class="section-header">
+                    <button class="mobile-menu" onclick="toggleSidebar()">
+                        <i class="fas fa-bars"></i>
+                    </button>
+                    <h2><i class="fas fa-cog"></i> Account Settings</h2>
+                </div>
+                
+                <div class="settings-container">
+                    <div class="settings-card reveal">
+                        <div class="settings-card-header">
+                            <i class="fas fa-user-circle"></i>
+                            <h3>Personal Information</h3>
+                        </div>
+                        <div class="settings-form">
+                            <div class="form-row">
+                                <div class="form-group">
+                                    <label>Full Name</label>
+                                    <input type="text" id="settingsFullName" placeholder="Your Name">
+                                </div>
+                                <div class="form-group">
+                                    <label>Email Address</label>
+                                    <input type="email" id="settingsEmail" placeholder="email@example.com" disabled>
+                                </div>
+                            </div>
+                            <div class="form-row">
+                                <div class="form-group">
+                                    <label>Grade/Class</label>
+                                    <input type="text" id="settingsGrade" placeholder="e.g. 10th Grade">
+                                </div>
+                                <div class="form-group">
+                                    <label>Favorite Subject</label>
+                                    <input type="text" id="settingsSubject" placeholder="e.g. Science">
+                                </div>
+                            </div>
+                            <button class="btn btn-primary" onclick="updateProfile()">
+                                <i class="fas fa-save"></i> Save Changes
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="settings-card reveal" style="animation-delay: 0.2s;">
+                        <div class="settings-card-header">
+                            <i class="fas fa-shield-alt"></i>
+                            <h3>Security</h3>
+                        </div>
+                        <div class="settings-form">
+                            <p style="color: var(--text-muted); font-size: 14px; margin-bottom: 20px;">
+                                Manage your password and account security settings.
+                            </p>
+                            <button type="button" class="btn btn-secondary" onclick="changePassword()">
+                                <i class="fas fa-key"></i> Change Password
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="settings-card reveal" style="animation-delay: 0.3s;">
+                        <div class="settings-card-header">
+                            <i class="fas fa-rotate-left"></i>
+                            <h3>Data Reset</h3>
+                        </div>
+                        <div class="settings-form">
+                            <div class="settings-reset-grid">
+                                <button type="button" class="btn btn-secondary" data-reset-section="dashboard-analytics" onclick="resetSettingsSection('dashboard-analytics', 'Dashboard analytics')">
+                                    <i class="fas fa-chart-pie"></i> Reset Dashboard Analytics
+                                </button>
+                                <button type="button" class="btn btn-secondary" data-reset-section="quiz-history" onclick="resetSettingsSection('quiz-history', 'Quiz history')">
+                                    <i class="fas fa-clipboard-check"></i> Reset Quiz History
+                                </button>
+                                <button type="button" class="btn btn-secondary" data-reset-section="chatbot-history" onclick="resetSettingsSection('chatbot-history', 'Chatbot history')">
+                                    <i class="fas fa-comments"></i> Reset Chatbot History
+                                </button>
+                                <button type="button" class="btn btn-secondary" data-reset-section="roadmap-history" onclick="resetSettingsSection('roadmap-history', 'Roadmap progress/history')">
+                                    <i class="fas fa-route"></i> Reset Roadmap Progress
+                                </button>
+                                <button type="button" class="btn btn-secondary" data-reset-section="learning-progress" onclick="resetSettingsSection('learning-progress', 'Learning progress')">
+                                    <i class="fas fa-graduation-cap"></i> Reset Learning Progress
+                                </button>
+                                <button type="button" class="btn btn-secondary" data-reset-section="user-preferences" onclick="resetSettingsSection('user-preferences', 'User preferences/settings')">
+                                    <i class="fas fa-sliders"></i> Reset Preferences
+                                </button>
+                                <button type="button" class="btn btn-secondary" data-reset-section="performance-analytics" onclick="resetSettingsSection('performance-analytics', 'Performance analytics')">
+                                    <i class="fas fa-chart-line"></i> Reset Performance Analytics
+                                </button>
+                            </div>
+                            <button type="button" class="btn btn-danger settings-reset-all" data-reset-section="everything" onclick="resetSettingsSection('everything', 'Everything')">
+                                <i class="fas fa-triangle-exclamation"></i> Reset Everything
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <!-- Toast Notification -->
+    <div id="toast" class="toast"></div>
+
+    <!-- Scripts (CDNs already loaded in <head>) -->
+    <script src="js/api.js?v=20260524"></script>
+    <script src="js/auth.js?v=20260518-chat-rebuild"></script>
+    <script src="js/chat.js?v=20260518-chat-rebuild"></script>
+    <script src="js/quiz.js?v=20260518-chat-rebuild"></script>
+    <script src="js/progress.js?v=20260518-chat-rebuild"></script>
+    <script src="js/roadmap.js?v=20260524-enhanced"></script>
+    <script src="js/multi_roadmap.js?v=20260524"></script>
+    <script src="js/landing.js?v=20260518-chat-rebuild"></script>
+    <script src="js/app.js?v=20260518-chat-rebuild"></script>
+</body>
+</html>
+
